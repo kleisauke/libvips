@@ -57,16 +57,8 @@ namespace HWY_NAMESPACE {
 
 using namespace hwy::HWY_NAMESPACE;
 
-#if !defined(HAVE_HWY_1_1_0) && \
-	(HWY_ARCH_RVV || (HWY_ARCH_ARM_A64 && HWY_TARGET <= HWY_SVE))
-/* Ensure we do not cross 128-bit block boundaries on RVV/SVE.
- */
-using DU32 = Full128<uint32_t>;
-using DU16 = Full128<uint16_t>;
-#else
 using DU32 = ScalableTag<uint32_t>;
 using DU16 = ScalableTag<uint16_t>;
-#endif
 constexpr Rebind<uint8_t, DU16> du8x16;
 #if HWY_ARCH_RVV || (HWY_ARCH_ARM_A64 && HWY_TARGET <= HWY_SVE)
 constexpr Rebind<uint8_t, DU32> du8x32;
@@ -77,8 +69,7 @@ constexpr DU32 du32;
 constexpr int64_t max_uint32 = 1LL << 32;
 constexpr int32_t max_bits = 1 << 8;
 
-#if defined(HAVE_HWY_1_1_0) && \
-	(HWY_ARCH_RVV || (HWY_ARCH_ARM_A64 && HWY_TARGET <= HWY_SVE))
+#if HWY_ARCH_RVV || (HWY_ARCH_ARM_A64 && HWY_TARGET <= HWY_SVE)
 #define InterleaveLower InterleaveWholeLower
 #define InterleaveUpper InterleaveWholeUpper
 #endif
